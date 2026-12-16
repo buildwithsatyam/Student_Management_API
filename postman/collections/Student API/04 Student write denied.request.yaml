@@ -1,0 +1,26 @@
+$kind: http-request
+description: A student cannot create records. HTTP 403 is expected.
+url: "{{baseUrl}}/api/students"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Aarav Kumar",
+      "email": "aarav.record@example.com",
+      "age": 20,
+      "marks": 87.5,
+      "city": "Patna",
+      "department": "CSE"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{studentToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Expected HTTP 403", () => pm.expect(pm.response.code).to.be.oneOf([403]));
+    language: text/javascript
+order: 4000

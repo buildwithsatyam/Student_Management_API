@@ -1,0 +1,29 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/students?city=Patna&department=CSE&minMarks=75&minAge=18&maxAge=22&sort=desc&page=1&limit=5"
+method: GET
+queryParams:
+  city: Patna
+  department: CSE
+  minMarks: "75"
+  minAge: "18"
+  maxAge: "22"
+  sort: desc
+  page: "1"
+  limit: "5"
+auth:
+  type: bearer
+  credentials:
+    token: "{{studentToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP 200", () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.test("Every result matches", () => {
+        const data = pm.response.json();
+        pm.expect(data.total).to.be.above(0);
+        pm.expect(data.students.length).to.be.at.most(5);
+        data.students.forEach(s => {pm.expect(s.marks).to.be.above(75); pm.expect(s.age).to.be.within(18, 22);});
+      });
+    language: text/javascript
+order: 10000

@@ -1,0 +1,12 @@
+$kind: collection
+name: Student Management API
+description: Local API demonstration. Send 01 to 05, then run npm run admin -- admin@example.com in the project terminal before 06. Change both sample passwords before use. Login requests save their tokens for later requests.
+variables:
+  baseUrl: http://127.0.0.1:5000
+  studentEmail: student@example.com
+  studentPassword: StudentSample!789
+  adminEmail: admin@example.com
+  adminPassword: AdminSample!789
+  studentToken: ""
+  adminToken: ""
+  studentId: ""

@@ -1,0 +1,28 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/students"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Aarav Kumar",
+      "email": "aarav.record@example.com",
+      "age": 20,
+      "marks": 87.5,
+      "city": "Patna",
+      "department": "CSE"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP 201", () => pm.expect(pm.response.code).to.be.oneOf([201]));
+      if (pm.response.code === 201) pm.collectionVariables.set("studentId", String(pm.response.json().id));
+    language: text/javascript
+order: 7000

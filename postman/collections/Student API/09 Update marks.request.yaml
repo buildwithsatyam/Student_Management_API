@@ -1,0 +1,23 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/students/{{studentId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "marks": 94.5
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP 200", () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.test("Marks changed", () => pm.expect(pm.response.json().marks).to.equal(94.5));
+    language: text/javascript
+order: 9000
