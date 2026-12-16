@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!server.js
+!database.sql
+!config/
+!controllers/
+!middleware/
+!routes/
+!utils/
+!scripts/

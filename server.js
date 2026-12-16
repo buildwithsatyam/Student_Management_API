@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('./config/db');
+const { prepareDatabase, checkDatabase } = require('./config/prepareDatabase');
 const authRoutes = require('./routes/authRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 
@@ -8,6 +9,15 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '16kb' }));
 
 app.get('/', (req, res) => res.json({ message: 'Student Management API is running' }));
+app.get('/health', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    await checkDatabase();
+    res.json({ status: 'ok', database: 'connected' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/students', studentRoutes);
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
@@ -25,10 +35,12 @@ app.use((err, req, res, next) => {
 // The integration tests import the same app but listen on a temporary port.
 if (require.main === module) {
   const port = Number(process.env.PORT || 5000);
-  db.execute('SELECT users.id FROM users, students LIMIT 0')
+  const hosted = process.env.RAILWAY_ENVIRONMENT_ID || process.env.NODE_ENV === 'production';
+  const host = hosted ? '0.0.0.0' : '127.0.0.1';
+  prepareDatabase()
     .then(() => {
-      const server = app.listen(port, '127.0.0.1', () => {
-        console.log('MySQL connected. Student Management API: http://localhost:' + port);
+      const server = app.listen(port, host, () => {
+        console.log('MySQL connected. Student Management API listening on port ' + port);
       });
       server.on('error', error => {
         console.error(error.code === 'EADDRINUSE'

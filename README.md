@@ -154,3 +154,11 @@ UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
 | 401 or 403 | Log in again, check the bearer token and verify the required role. |
 | 404 | Use the actual student ID returned by the create request. |
 | An old JSON collection triggers a warning | Open this extracted folder separately. It includes the converted YAML collection. |
+
+## Hosted API
+
+Use a separate MySQL 8 database for the deployment. Keep the database private. For Railway, deploy this repository as the API service and add a MySQL service to the same project. In the API service, add references to the MySQL service variables `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD` and `MYSQLDATABASE`. Generate an independent random `JWT_SECRET` of at least 32 characters in the hosting environment. Keep secrets out of Git.
+
+The Docker image runs the same Express API on the assigned `PORT`. On Railway, startup creates the two tables if missing in the selected database. For other hosting providers, use `NODE_ENV=production`, set `INIT_SCHEMA=true` for the first run, and supply the database variables. Use `DB_SSL_CA` for a remote MySQL provider with a CA certificate.
+
+Set the health check to `/health` and generate a public HTTPS domain for the API service only. A healthy service returns HTTP 200 with `{"status":"ok","database":"connected"}`. Set the Postman collection's `baseUrl` to the HTTPS origin. Only use fictional student records in a public demo because any registered user can read the records.
